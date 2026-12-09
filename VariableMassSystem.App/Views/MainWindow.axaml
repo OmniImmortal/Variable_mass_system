@@ -1,22 +1,128 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:VariableMassSystem.ViewModel;assembly=VariableMassSystem.ViewModel"
+        xmlns:views="clr-namespace:VariableMassSystem.App.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="850"
         x:Class="VariableMassSystem.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="VariableMassSystem.App">
-
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
-
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
-
+        Icon="/Assets/rocket.png"
+        Title="Моделирование полёта тела переменной массы"
+        Width="1280" Height="850"
+        MinWidth="980" MinHeight="650">
+	<Design.DataContext>
+		<vm:MainViewModel />
+	</Design.DataContext>
+	<Window.Styles>
+		<Style Selector="TextBlock">
+			<Setter Property="Foreground" Value="#172033" />
+		</Style>
+	</Window.Styles>
+	<Grid RowDefinitions="Auto,*" ColumnDefinitions="360,*" Background="#F3F5F8">
+		<Border Grid.Row="0" Grid.ColumnSpan="2" Padding="24,18" Background="#172033">
+			<StackPanel>
+				<TextBlock Text="Моделирование полёта ракеты"
+                           FontSize="24" FontWeight="Bold" Foreground="White" />
+				<TextBlock Text="Движение тела переменной массы в плоскости"
+                           Margin="0,4,0,0" Foreground="#C5CDDA" />
+			</StackPanel>
+		</Border>
+		<Border Grid.Row="1" Grid.Column="0" Margin="16" Padding="18"
+                Background="White" CornerRadius="10">
+			<ScrollViewer VerticalScrollBarVisibility="Auto" IsEnabled="{Binding CanEditParameters}">
+				<StackPanel Spacing="12" Margin="0,0,14,0">
+					<TextBlock Text="Параметры расчёта" FontSize="18" FontWeight="SemiBold" />
+					<TextBlock Text="Пресет" />
+					<ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" />
+					<TextBlock Text="Параметры ракеты" FontWeight="SemiBold" Margin="0,4,0,0" />
+					<Grid ColumnDefinitions="*,120" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+						<TextBlock Grid.Row="0" Text="Стартовая масса, кг" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="0" Grid.Column="1" Text="{Binding M0}" />
+						<TextBlock Grid.Row="1" Text="Сухая масса, кг" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MDry}" />
+						<TextBlock Grid.Row="2" Text="Расход топлива, кг/с" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MassFlowRate}" />
+						<TextBlock Grid.Row="3" Text="Скорость истечения, м/с" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ExhaustVelocity}" />
+						<TextBlock Grid.Row="4" Text="Угол запуска, °" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="4" Grid.Column="1" Text="{Binding LaunchAngleDeg}" />
+						<TextBlock Grid.Row="5" Text="Шаг времени, с" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="5" Grid.Column="1" Text="{Binding TimeStep}" />
+					</Grid>
+					<TextBlock Text="Окружающая среда" FontWeight="SemiBold" Margin="0,4,0,0" />
+					<Grid ColumnDefinitions="*,120" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+						<TextBlock Grid.Row="0" Text="Гравитация, м/с²" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="0" Grid.Column="1" Text="{Binding G}" />
+						<TextBlock Grid.Row="1" Text="Коэффициент сопротивления" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="1" Grid.Column="1" Text="{Binding DragCoefficient}" />
+						<TextBlock Grid.Row="2" Text="Площадь сечения, м²" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CrossSectionArea}" />
+						<TextBlock Grid.Row="3" Text="Плотность воздуха, кг/м³" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="3" Grid.Column="1" Text="{Binding AirDensity}" />
+						<TextBlock Grid.Row="4" Text="Максимальное время, с" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,2" />
+						<TextBox Grid.Row="4" Grid.Column="1" Text="{Binding MaxTime}" />
+					</Grid>
+					<TextBlock Text="Направление тяги" FontWeight="SemiBold" Margin="0,4,0,0" />
+					<ComboBox ItemsSource="{Binding ThrustModeLabels}"
+                              SelectedIndex="{Binding SelectedThrustModeIndex}" />
+					<ItemsControl ItemsSource="{Binding ValidationErrors}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate>
+								<TextBlock Text="{Binding}" Foreground="#B42318"
+                                           TextWrapping="Wrap" Margin="0,2" />
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+					<TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                               Foreground="#344054" />
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<Button Content="Запустить расчёт" Command="{Binding LaunchCommand}"
+                                Background="#2457C5" Foreground="White" />
+						<Button Content="Сбросить" Command="{Binding ResetCommand}" />
+					</StackPanel>
+				</StackPanel>
+			</ScrollViewer>
+		</Border>
+		<Grid Grid.Row="1" Grid.Column="1" Margin="0,16,16,16" RowDefinitions="Auto,*">
+			<Border Grid.Row="0" Padding="16" Background="White" CornerRadius="10">
+				<Grid RowDefinitions="Auto,Auto">
+					<Grid Grid.Row="0" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+						<StackPanel Grid.Column="0">
+							<TextBlock Text="Максимальная высота" Foreground="#667085" TextWrapping="Wrap" />
+							<TextBlock Text="{Binding SimulationResult.MaxAltitude, FallbackValue=—, StringFormat={}{0:F2}}"
+                                       FontSize="20" FontWeight="SemiBold" />
+							<TextBlock Text="м" Foreground="#667085" />
+						</StackPanel>
+						<StackPanel Grid.Column="1">
+							<TextBlock Text="Максимальная скорость" Foreground="#667085" TextWrapping="Wrap" />
+							<TextBlock Text="{Binding SimulationResult.MaxSpeed, FallbackValue=—, StringFormat={}{0:F2}}"
+                                       FontSize="20" FontWeight="SemiBold" />
+							<TextBlock Text="м/с" Foreground="#667085" />
+						</StackPanel>
+						<StackPanel Grid.Column="2">
+							<TextBlock Text="Дальность" Foreground="#667085" TextWrapping="Wrap" />
+							<TextBlock Text="{Binding SimulationResult.Range, FallbackValue=—, StringFormat={}{0:F2}}"
+                                       FontSize="20" FontWeight="SemiBold" />
+							<TextBlock Text="м" Foreground="#667085" />
+						</StackPanel>
+						<StackPanel Grid.Column="3">
+							<TextBlock Text="Время полёта" Foreground="#667085" TextWrapping="Wrap" />
+							<TextBlock Text="{Binding SimulationResult.FlightTime, FallbackValue=—, StringFormat={}{0:F2}}"
+                                       FontSize="20" FontWeight="SemiBold" />
+							<TextBlock Text="с" Foreground="#667085" />
+						</StackPanel>
+					</Grid>
+					<WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+						<TextBlock Text="{Binding BurnoutSummary}" Foreground="#475467" Margin="0,0,24,4" />
+						<TextBlock Text="{Binding ApogeeSummary}" Foreground="#475467" Margin="0,0,24,4" />
+						<TextBlock Text="{Binding FlightEndSummary}" Foreground="#475467" Margin="0,0,0,4" />
+					</WrapPanel>
+				</Grid>
+			</Border>
+			<Border Grid.Row="1" Margin="0,16,0,0" Background="White" CornerRadius="10">
+				<views:TrajectoryChartsView />
+			</Border>
+		</Grid>
+	</Grid>
 </Window>
