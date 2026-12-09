@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ScottPlot="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
+             x:Class="VariableMassSystem.App.Views.TrajectoryChartsView">
+    <TabControl>
+        <TabItem Header="Траектория y(x)">
+            <Grid RowDefinitions="Auto,*">
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="16" Margin="12,8">
+                    <TextBlock Text="Вектор скорости" Foreground="#1F77B4" />
+                    <TextBlock Text="Вектор тяги" Foreground="#D62728" />
+                    <TextBlock Text="Вектор сопротивления" Foreground="#2CA02C" />
+                </StackPanel>
+                <ScottPlot:AvaPlot Grid.Row="1" x:Name="TrajectoryPlot" />
+            </Grid>
+        </TabItem>
+        <TabItem Header="Координата x(t)">
+            <ScottPlot:AvaPlot x:Name="HorizontalPositionPlot" />
+        </TabItem>
+        <TabItem Header="Координата y(t)">
+            <ScottPlot:AvaPlot x:Name="VerticalPositionPlot" />
+        </TabItem>
+        <TabItem Header="Скорость">
+            <ScottPlot:AvaPlot x:Name="SpeedPlot" />
+        </TabItem>
+        <TabItem Header="Ускорение">
+            <ScottPlot:AvaPlot x:Name="AccelerationPlot" />
+        </TabItem>
+        <TabItem Header="Масса">
+            <ScottPlot:AvaPlot x:Name="MassPlot" />
+        </TabItem>
+    </TabControl>
+</UserControl>
